@@ -25,26 +25,48 @@ module "eks" {
     coredns                = {}
     kube-proxy             = {}
     eks-pod-identity-agent = {}
-    vpc-cni                = {}
+    vpc-cni = {
+      before_compute = true
+      configuration_values = jsonencode({
+        env = {
+          ENABLE_PREFIX_DELEGATION = "true"
+          WARM_PREFIX_TARGET       = "1"
+        }
+      })
+    }
+    aws-ebs-csi-driver = {}
   }
 
   eks_managed_node_groups = {
     general = {
       name           = "${var.cluster_name}-nodes"
       ami_type       = "BOTTLEROCKET_x86_64"
-      instance_types = ["t3.medium"]
+      instance_types = ["t3.large"]
 
       min_size     = 1
       max_size     = 2
       desired_size = 1
 
+      bootstrap_extra_args = <<-EOT
+        [settings.kubernetes]
+        max-pods = 110
+      EOT
+      metadata_options = {
+        http_endpoint               = "enabled"
+        http_tokens                 = "required"
+        http_put_response_hop_limit = 2
+      }
+
       subnet_ids = var.private_subnet_ids
 
-      # Também utiliza a LabRole para os nodes
       create_iam_role = false
       iam_role_arn    = var.lab_role_arn
     }
   }
 
   tags = var.tags
+}
+moved {
+  from = module.eks.aws_eks_addon.this["vpc-cni"]
+  to   = module.eks.aws_eks_addon.before_compute["vpc-cni"]
 }
