@@ -16,6 +16,11 @@ resource "random_password" "master_key" {
   special = false
 }
 
+resource "random_password" "grafana_admin" {
+  length  = 32
+  special = false
+}
+
 module "networking" {
   source = "./modules/networking"
 
@@ -78,6 +83,15 @@ module "secrets_manager" {
         description = "Connection data for the ${db_name} database"
         value = jsonencode({
           DATABASE_URL = "postgresql://${var.db_master_username}:${module.rds.rds_passwords[db_name]}@${endpoint}/postgres"
+        })
+      }
+    },
+    {
+      "observability/grafana" = {
+        description = "Grafana admin credentials"
+        value = jsonencode({
+          admin-user     = "admin"
+          admin-password = random_password.grafana_admin.result
         })
       }
     },

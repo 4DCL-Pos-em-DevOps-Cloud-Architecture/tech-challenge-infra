@@ -1,17 +1,7 @@
-# Values do chart kube-prometheus-stack (Prometheus Operator, Prometheus,
-# Grafana, kube-state-metrics e node-exporter).
-# Chart: https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
-
-# Os nomes dos recursos ficam curtos (ex.: service "kps-prometheus")
 fullnameOverride: kps
-
-# Os alertas serão criados no Grafana (Fase 4), que integra PagerDuty, Slack e
-# webhook. Desligar o Alertmanager economiza um pod.
 alertmanager:
   enabled: false
 
-# Componentes do control plane que o EKS gerencia e não expõe para scrape.
-# Deixá-los ligados gera targets sempre "down" e alertas falsos.
 kubeControllerManager:
   enabled: false
 kubeScheduler:
@@ -23,11 +13,8 @@ kubeProxy:
 
 prometheus:
   prometheusSpec:
-    # Receptor OTLP nativo (Prometheus 3): o OTel Collector enviará as métricas
-    # dos microsserviços para /api/v1/otlp/v1/metrics.
     enableOTLPReceiver: true
     otlp:
-      # Atributos de resource viram labels, para filtrar por serviço/namespace.
       promoteResourceAttributes:
         - service.name
         - service.namespace
@@ -37,8 +24,6 @@ prometheus:
         - k8s.pod.name
         - k8s.deployment.name
 
-    # Por padrão o Prometheus só enxerga ServiceMonitors/PodMonitors/regras
-    # criados por este release. Com false, enxerga os de qualquer namespace.
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
@@ -46,7 +31,6 @@ prometheus:
     retention: 7d
     retentionSize: 8GB
 
-    # Volume EBS (StorageClass gp3 da Application "platform")
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -64,13 +48,11 @@ prometheus:
         memory: 1536Mi
 
 grafana:
-  # Credenciais vindas do Secrets Manager via ExternalSecret (config/)
   admin:
     existingSecret: grafana-admin
     userKey: admin-user
     passwordKey: admin-password
 
-  # Prometheus já vem configurado pelo chart; o Loki é adicionado aqui.
   additionalDataSources:
     - name: Loki
       uid: loki
@@ -80,9 +62,6 @@ grafana:
       jsonData:
         maxLines: 1000
 
-  # Dashboards versionados no Git são ConfigMaps com o label grafana_dashboard=1
-  # (sidecar já habilitado por padrão no chart). Sem persistência: tudo que
-  # importa está como código.
   persistence:
     enabled: false
 
