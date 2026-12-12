@@ -1,0 +1,80 @@
+# Stack de observabilidade (Fase 1): Prometheus + Grafana + Loki.
+# Os charts vêm dos repositórios Helm oficiais; os values ficam versionados em
+# gitops/observability/ e são lidos via multi-source ($values).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-config
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: 'https://github.com/4DCL-Pos-em-DevOps-Cloud-Architecture/tech-challenge-infra.git'
+    targetRevision: HEAD
+    path: 'gitops/observability/config'
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.2.1
+      helm:
+        releaseName: kps
+        valueFiles:
+          - $values/gitops/observability/kube-prometheus-stack/values.yaml
+    - repoURL: 'https://github.com/4DCL-Pos-em-DevOps-Cloud-Architecture/tech-challenge-infra.git'
+      targetRevision: HEAD
+      ref: values
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # Os CRDs do Prometheus Operator passam do limite de 256 KB da anotação
+      # last-applied-configuration usada pelo apply client-side.
+      - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: loki
+      targetRevision: 7.7.0
+      helm:
+        releaseName: loki
+        valueFiles:
+          - $values/gitops/observability/loki/values.yaml
+    - repoURL: 'https://github.com/4DCL-Pos-em-DevOps-Cloud-Architecture/tech-challenge-infra.git'
+      targetRevision: HEAD
+      ref: values
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
