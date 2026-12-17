@@ -103,6 +103,14 @@ module "secrets_manager" {
         })
       }
     },
+    var.newrelic_license_key != "" ? {
+      "observability/newrelic" = {
+        description = "New Relic ingest license key for the OTel Collector"
+        value = jsonencode({
+          NEW_RELIC_LICENSE_KEY = var.newrelic_license_key
+        })
+      }
+    } : {},
     var.enable_evaluation_secret ? {
       "evaluation/application" = {
         description = "Application secrets for the evaluation service"

@@ -27,6 +27,7 @@ env:
   TF_INPUT: false
   AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
   TF_VAR_lab_role_arn: ${{ secrets.LAB_ROLE_ARN }}
+  TF_VAR_newrelic_license_key: ${{ secrets.NEW_RELIC_LICENSE_KEY }}
 
 jobs:
   validate-and-plan:

@@ -88,6 +88,13 @@ variable "service_api_key" {
   default     = ""
 }
 
+variable "newrelic_license_key" {
+  description = "New Relic ingest license key used by the OTel Collector. Pass through TF_VAR_newrelic_license_key."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "enable_evaluation_secret" {
   description = "Creates the evaluation-service secret after its API key has been generated."
   type        = bool
