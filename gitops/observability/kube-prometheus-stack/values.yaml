@@ -2,6 +2,10 @@ fullnameOverride: kps
 alertmanager:
   enabled: false
 
+defaultRules:
+  rules:
+    alertmanager: false
+
 kubeControllerManager:
   enabled: false
 kubeScheduler:
@@ -64,6 +68,11 @@ grafana:
 
   persistence:
     enabled: false
+
+  sidecar:
+    datasources:
+      alertmanager:
+        enabled: false
 
   resources:
     requests:
