@@ -16,6 +16,11 @@ config:
     prometheus: null
 
   processors:
+    batch:
+      send_batch_size: 1000
+      send_batch_max_size: 1000
+      timeout: 5s
+
     transform/service-name:
       log_statements:
         - context: resource
@@ -26,14 +31,35 @@ config:
     otlphttp/loki:
       endpoint: http://loki.monitoring.svc.cluster.local:3100/otlp
 
+    otlphttp/prometheus:
+      endpoint: http://kps-prometheus.monitoring.svc.cluster.local:9090/api/v1/otlp
+
+    otlphttp/newrelic:
+      endpoint: https://otlp.nr-data.net
+      headers:
+        api-key: ${env:NEW_RELIC_LICENSE_KEY}
+
   service:
     pipelines:
       logs:
         receivers: [filelog]
         processors: [memory_limiter, k8sattributes, transform/service-name, batch]
         exporters: [otlphttp/loki]
-      metrics: null
-      traces: null
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, k8sattributes, batch]
+        exporters: [otlphttp/prometheus, otlphttp/newrelic]
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, k8sattributes, batch]
+        exporters: [otlphttp/newrelic]
+
+service:
+  enabled: true
+
+extraEnvsFrom:
+  - secretRef:
+      name: newrelic-license
 
 ports:
   jaeger-compact:
