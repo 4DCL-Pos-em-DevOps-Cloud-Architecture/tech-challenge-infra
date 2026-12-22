@@ -24,6 +24,22 @@ spec:
           env:
             - name: PORT
               value: "8004"
+            - name: OTEL_SERVICE_NAME
+              value: "evaluation-service"
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "service.namespace=togglemaster,deployment.environment.name=dev"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://otel-collector-opentelemetry-collector.monitoring:4318"
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_EXPORTER_OTLP_COMPRESSION
+              value: "gzip"
+            - name: OTEL_PROPAGATORS
+              value: "tracecontext,baggage"
+            - name: OTEL_LOGS_EXPORTER
+              value: "none"
+            - name: OTEL_METRIC_EXPORT_INTERVAL
+              value: "15000"
             - name: REDIS_URL
               valueFrom:
                 configMapKeyRef:
