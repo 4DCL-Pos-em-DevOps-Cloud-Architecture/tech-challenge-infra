@@ -24,6 +24,8 @@ spec:
               value: "8001"
             - name: CHAOS_ENABLED
               value: "true"
+            - name: CHAOS_ENABLED
+              value: "true"
             - name: OTEL_SERVICE_NAME
               value: "auth-service"
             - name: OTEL_RESOURCE_ATTRIBUTES
