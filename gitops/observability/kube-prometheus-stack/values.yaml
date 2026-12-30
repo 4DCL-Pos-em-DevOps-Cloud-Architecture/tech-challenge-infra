@@ -70,6 +70,10 @@ grafana:
     enabled: false
 
   sidecar:
+    alerts:
+      enabled: true
+      labelValue: "1"
+      resource: configmap
     datasources:
       alertmanager:
         enabled: false

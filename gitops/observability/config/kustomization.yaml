@@ -6,3 +6,20 @@ resources:
   - secret-store.yaml
   - external-secret-grafana.yaml
   - external-secret-newrelic.yaml
+configMapGenerator:
+  - name: grafana-dashboard-togglemaster
+    namespace: monitoring
+    files:
+      - togglemaster-dashboard.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: grafana-alert-auth-5xx
+    namespace: monitoring
+    files:
+      - auth-5xx.yaml
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_alert: "1"
