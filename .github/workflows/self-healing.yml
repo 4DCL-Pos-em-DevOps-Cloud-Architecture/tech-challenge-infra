@@ -1,10 +1,25 @@
 name: self-healing
 on:
   repository_dispatch:
-    types: [auth-5xx]
-concurrency: self-healing-auth
+    types: [auth-5xx, auth-5xx-test]
+permissions: {}
 jobs:
+  verify-webhook:
+    if: github.event.action == 'auth-5xx-test'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar evento de teste do Grafana
+        env:
+          ALERT_STATUS: ${{ github.event.client_payload.status }}
+          ALERT_SERVICE: ${{ github.event.client_payload.service }}
+        run: |
+          test "$ALERT_STATUS" = firing
+          test "$ALERT_SERVICE" = auth-service
+          echo "Webhook de teste recebido para auth-service em firing." >> "$GITHUB_STEP_SUMMARY"
+
   restart:
+    if: github.event.action == 'auth-5xx'
+    concurrency: self-healing-auth
     runs-on: ubuntu-latest
     steps:
       - uses: aws-actions/configure-aws-credentials@v4
